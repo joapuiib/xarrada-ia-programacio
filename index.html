@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA aplicada al desenvolupament de programari</title>
+<style>
+  :root { --ink:#131a2a; --muted:#586176; --paper:#fcfbf8; --card:#fff; --line:#e6e1d6;
+          --accent:#e4572e; --accent-soft:#fdeee8; --teal:#0f766e; --night:#111728;
+          --mono:ui-monospace,"JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#000; font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); overflow:hidden; -webkit-font-smoothing:antialiased; }
+  #deck { position:absolute; left:50%; top:50%; width:1280px; height:720px; }
+  section { position:absolute; inset:0; padding:66px 88px 84px; background:var(--paper); display:none; flex-direction:column; gap:26px; overflow:hidden; }
+  section.active { display:flex; animation:in .25s ease-out; }
+  @keyframes in { from { opacity:0; transform:translateY(8px); } }
+  h1 { font-size:66px; line-height:1.06; letter-spacing:-.025em; font-weight:800; }
+  h2 { font-size:48px; line-height:1.12; letter-spacing:-.02em; font-weight:800; }
+  p, li { font-size:28px; line-height:1.45; }
+  code { font-family:var(--mono); font-size:.88em; background:var(--accent-soft); color:#a83516; padding:.05em .3em; border-radius:6px; }
+  .kicker { font-size:18px; text-transform:uppercase; letter-spacing:.16em; color:var(--accent); font-weight:700; display:flex; align-items:center; gap:14px; margin-bottom:-10px; }
+  .kicker::before { content:""; width:40px; height:4px; border-radius:2px; background:var(--accent); }
+  .body { flex:1; display:flex; flex-direction:column; justify-content:center; gap:28px; }
+  .muted { color:var(--muted); font-size:24px; }
+  .big { font-size:42px; line-height:1.35; font-weight:600; letter-spacing:-.01em; border-left:6px solid var(--accent); padding-left:30px; }
+
+  ul, ol { list-style:none; display:flex; flex-direction:column; gap:14px; }
+  ul li, ol li { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:17px 26px 17px 66px; position:relative; box-shadow:0 2px 10px rgba(19,26,42,.04); }
+  ul li::before { content:""; position:absolute; left:28px; top:calc(50% - 6px); width:12px; height:12px; border-radius:3px; background:var(--accent); }
+  ol { counter-reset:n; }
+  ol li { counter-increment:n; }
+  ol li::before { content:counter(n); position:absolute; left:18px; top:calc(50% - 16px); width:32px; height:32px; border-radius:50%; background:var(--accent); color:#fff; font-size:17px; font-weight:700; display:grid; place-items:center; }
+
+  .cols { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-top:6px solid var(--accent); border-radius:16px; padding:30px; display:flex; flex-direction:column; gap:14px; box-shadow:0 10px 30px rgba(19,26,42,.07); }
+  .card h3 { font-size:32px; letter-spacing:-.01em; }
+  .card p { font-size:24px; }
+  .card .muted { margin-top:auto; padding-top:14px; border-top:1px solid var(--line); font-size:21px; color:var(--teal); font-weight:600; }
+  .card p.stat { font-size:104px; font-weight:800; color:var(--accent); line-height:1; letter-spacing:-.04em; }
+
+  .flow { display:flex; align-items:stretch; gap:40px; }
+  .flow .card { flex:1; position:relative; }
+  .flow .card + .card::before { content:"→"; position:absolute; left:-33px; top:calc(50% - 22px); font-size:28px; color:var(--accent); }
+  .flow.four .card { padding:24px 20px; }
+  .flow.four h3 { font-size:26px; }
+  .flow.four p { font-size:21px; }
+
+  .term { background:var(--night); border-radius:16px; overflow:hidden; box-shadow:0 18px 44px rgba(19,26,42,.25); }
+  .term::before { content:"● ● ●"; display:block; padding:10px 20px; background:#1d2539; color:#56617c; font-size:14px; letter-spacing:4px; }
+  pre { color:#e8ecf6; font-family:var(--mono); font-size:21px; line-height:1.55; padding:22px 30px 26px; white-space:pre-wrap; }
+  pre b { color:#ff9a76; font-weight:700; }
+  pre i { color:#63d2c0; font-style:normal; }
+  pre s { color:#8f9ab5; text-decoration:none; }
+
+  .divider { background:var(--night); color:#fff; justify-content:center; padding-right:220px; }
+  .divider::before { content:""; position:absolute; inset:0; background-image:radial-gradient(#ffffff14 1.5px, transparent 1.5px); background-size:30px 30px; }
+  .divider::after { white-space:nowrap; content:attr(data-mark); position:absolute; right:60px; bottom:20px; font:800 250px/1 var(--mono); color:#ffffff0d; letter-spacing:-.05em; }
+  .divider > * { position:relative; }
+  .divider h2 { font-size:64px; }
+  .divider p { color:#c3cade; }
+  .divider .kicker { color:#ff9a76; margin-bottom:0; }
+  .divider li { background:#ffffff0d; border-color:#ffffff1c; padding-top:9px; padding-bottom:9px; font-size:23px; box-shadow:none; }
+  .divider ol { gap:8px; }
+  .divider code { background:#ffffff18; color:#ffb59a; }
+  .hero { padding-right:88px; }
+  .hero h1 em { font-style:normal; color:#ff8a61; }
+  .hero .who { margin-top:24px; font-size:30px; color:#fff; }
+  .hero .who span { display:block; font-size:22px; color:#97a1bb; }
+  .big a { color:var(--accent); }
+  .statement { justify-content:center; }
+  .statement h2 { font-size:68px; line-height:1.2; }
+  .statement h2 span { color:var(--accent); }
+  .statement h2 small { color:var(--muted); font-size:24px; font-weight:400; letter-spacing:0; }
+
+  footer { position:absolute; left:88px; right:88px; bottom:28px; display:flex; justify-content:space-between; font-size:15px; color:#8b93a6; letter-spacing:.02em; }
+  .bar { position:absolute; left:0; bottom:0; height:5px; background:var(--accent); }
+  table { width:100%; border-collapse:separate; border-spacing:0; background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:0 10px 30px rgba(19,26,42,.07); }
+  th, td { text-align:left; padding:11px 22px; font-size:21px; line-height:1.35; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child > * { border-bottom:0; }
+  tr:first-child th { background:var(--night); color:#fff; font-size:25px; }
+  th { color:var(--muted); font-size:19px; width:19%; }
+  td { width:27%; }
+  td:last-child { background:var(--accent-soft); font-weight:600; }
+  table.check th, table.check td { width:50%; font-size:21px; padding:9px 22px; }
+  table.check tr:first-child th { font-size:23px; }
+  table.check td:last-child { font-weight:400; }
+  table.annex th, table.annex td { padding:8px 22px; font-size:20px; }
+  table.annex th { width:28%; }
+  table.annex td { width:72%; background:none; font-weight:400; }
+  table.annex tr:first-child th { font-size:23px; color:#fff; }
+  table.tests th, table.tests td { padding-top:4px; padding-bottom:4px; font-size:19px; }
+  .compact { gap:20px; padding-top:52px; }
+  .compact .body { gap:18px; }
+  .compact .card { padding:12px 20px; gap:4px; }
+  .compact .card h3 { font-size:23px; }
+  .compact .card p { font-size:18px; }
+  .compact pre { font-size:16px; line-height:1.35; padding:10px 26px 12px; }
+  .card a, .annex a { text-decoration:none; }
+  .card a code, .annex a code { text-decoration:underline; text-underline-offset:3px; }
+  .hero .who a { display:inline-flex; align-items:center; gap:10px; margin-top:12px; font-size:24px; color:#ff9a76; text-decoration:none; }
+  .hero .who a:hover { text-decoration:underline; }
+  .hero .who svg { width:28px; height:28px; fill:#fff; }
+  svg.mcp { width:100%; height:auto; font-family:inherit; }
+  .mcp .box { fill:#fff; stroke:#e6e1d6; stroke-width:2; }
+  .mcp .agent { stroke:#e4572e; stroke-width:3; }
+  .mcp .title { font-size:23px; font-weight:700; text-anchor:middle; fill:#131a2a; }
+  .mcp .sub { font-size:17px; fill:#586176; text-anchor:middle; }
+  .mcp .link { stroke:#e4572e; stroke-width:2.5; fill:none; }
+  .mcp .label { font-size:17px; font-weight:600; fill:#0f766e; text-anchor:middle; }
+  @page { size:1280px 720px; margin:0; }
+  @media (prefers-reduced-motion:reduce) { section.active { animation:none; } }
+  @media print {
+    body { overflow:visible; background:none; }
+    #deck { position:static; transform:none !important; height:auto; }
+    section, section.active { display:flex; position:relative; height:720px; break-after:page; animation:none; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+  tr.hui > * { background:rgba(228,87,46,.14); }
+</style>
+</head>
+<body>
+<main id="deck">
+
+<section class="divider hero" data-mark="&gt;_">
+  <p class="kicker">Jornades de FP · IES Serpis · 22 de desembre de 2026</p>
+  <h1><em>IA</em> aplicada al<br>desenvolupament de programari</h1>
+  <p class="who">Joan Puigcerver Ibáñez<span>CIPFP Mislata</span><a href="https://github.com/joapuiib" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>joapuiib</a></p>
+</section>
+
+<section class="statement">
+  <h2>La IA escriu el codi.<br><span>Tu l'has de guiar.</span> <small>(de moment)</small></h2>
+</section>
+
+<!-- Comparativa -->
+<section>
+  <p class="kicker">D'on venim i on som</p>
+  <h2>Tres maneres de programar</h2>
+  <div class="body">
+  <table>
+    <tr><th></th><th>IDE tradicional</th><th>Xat i Copilot</th><th>Agent</th></tr>
+    <tr><th>Qui escriu</th><td>Tu</td><td>Tu, amb suggeriments i fragments</td><td>L'agent</td></tr>
+    <tr><th>On busques ajuda</th><td>Documentació, fòrums</td><td>Preguntes a la IA</td><td>La busca l'agent</td></tr>
+    <tr><th>Què veu la IA</th><td>Res</td><td>El que li pegues o tens obert</td><td>El projecte i el resultat de les ordres</td></tr>
+    <tr><th>Qui prova</th><td>Tu</td><td>Tu</td><td>L'agent, i tu ho comproves</td></tr>
+    <tr><th>La teua faena</th><td>Escriure</td><td>Preguntar i integrar</td><td>Explicar i revisar</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">D'on venim i on som</p>
+  <h2>Com evoluciona el perfil professional</h2>
+  <div class="body">
+  <div class="flow">
+    <div class="card"><h3>Programador/a</h3><p>Domina un llenguatge i escriu el codi línia a línia.</p><p class="muted">Es valora: saber escriure'l</p></div>
+    <div class="card"><h3>Programador/a amb assistent</h3><p>Demana fragments, els adapta i els integra.</p><p class="muted">Es valora: saber preguntar i integrar</p></div>
+    <div class="card"><h3>Qui dirigeix agents</h3><p>Especifica, decideix l'arquitectura, revisa i respon del resultat.</p><p class="muted">Es valora: saber decidir i comprovar</p></div>
+  </div>
+  <p>Els fonaments continuen fent falta, i a més s'afigen responsabilitats.</p>
+  </div>
+</section>
+
+<!-- Com funciona -->
+<section class="statement">
+  <h2>Com funciona<br><span>un agent?</span></h2>
+</section>
+
+<section>
+  <p class="kicker">Com funciona un agent</p>
+  <h2>Model + ferramentes + bucle</h2>
+  <div class="body">
+  <div class="flow">
+    <div class="card"><h3>Model</h3><p>Genera text a partir del text que rep. Així decideix quin és el pas següent.</p></div>
+    <div class="card"><h3>Ferramentes</h3><p>Permeten llegir, escriure, buscar i executar ordres. Sense elles només pot parlar.</p></div>
+    <div class="card"><h3>Bucle</h3><p>Fa un pas, mira el resultat i decideix el següent, fins que acaba.</p></div>
+  </div>
+  <p class="muted">Claude Code, OpenCode o Codex són agents: programes que connecten un model amb el teu projecte.</p>
+</div>
+</section>
+
+<section class="compact">
+  <p class="kicker">Abans de provar</p>
+  <h2>Quins agents hi ha?</h2>
+  <div class="body">
+  <table>
+    <tr><th>Agent</th><th>Qui el fa</th><th>Gratis</th><th>Subscripció al mes</th></tr>
+    <tr class="hui"><th><a href="https://opencode.ai/go" target="_blank" rel="noopener">OpenCode</a></th><td>Codi obert</td><td>Models gratuïts amb límit</td><td>Go 10 $ · Go Plus 40 $</td></tr>
+    <tr class="hui"><th><a href="https://claude.com/pricing" target="_blank" rel="noopener">Claude Code</a></th><td>Anthropic</td><td>No</td><td>Pro 20 $ · Max 100 $ · Ultra 200 $</td></tr>
+    <tr><th><a href="https://chatgpt.com/codex/pricing/" target="_blank" rel="noopener">Codex</a></th><td>OpenAI</td><td>Prova limitada</td><td>Go 8 $ · Plus 20 $ · Pro des de 100 $</td></tr>
+    <tr><th><a href="https://github.com/features/copilot/plans" target="_blank" rel="noopener">GitHub Copilot</a></th><td>GitHub</td><td>Sí, i pla per a l'alumnat</td><td>Pro 10 $ · Pro+ 39 $ · Max 100 $</td></tr>
+    <tr><th><a href="https://antigravity.google/pricing" target="_blank" rel="noopener">Antigravity</a></th><td>Google</td><td>Sí, amb quota setmanal</td><td>AI Pro 19,99 $ · AI Ultra</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- Ganxo -->
+<section class="divider" data-mark="?!">
+  <p class="kicker">Comencem provant</p>
+  <h2>Demanem-li alguna cosa a la IA</h2>
+  <div class="term"><pre>Afig puntuacions a les pel·lícules.</pre></div>
+  <p>Ho fem sobre FilmAfinitat, el nostre catàleg de pel·lícules. La deixarem treballant i després tornarem.</p>
+</section>
+
+<section>
+  <p class="kicker">Com funciona un agent</p>
+  <h2>Un exemple de bucle</h2>
+  <div class="body">
+  <div class="term"><pre><b>Tu</b>      Arregla el test que falla.
+
+<i>Agent</i>   executa els tests          <s>→ 1 error</s>
+<i>Agent</i>   llig el fitxer             <s>→ troba la condició</s>
+<i>Agent</i>   edita una línia
+<i>Agent</i>   torna a executar els tests <s>→ tots passen</s>
+<i>Agent</i>   explica què ha canviat</pre></div>
+</div>
+</section>
+
+<section>
+  <p class="kicker">Com funciona un agent</p>
+  <h2>El context</h2>
+  <div class="body">
+  <p>El <strong>context</strong> és tot el que el model veu: les instruccions, la conversa, els fitxers llegits i els resultats de les ordres.</p>
+  <ul>
+    <li>Té una mida limitada.</li>
+    <li>Com més ple està, més car resulta i pitjor respon el model.</li>
+    <li>El que no hi és, el model no ho sap.</li>
+  </ul>
+</div>
+</section>
+
+<!-- Treballar bé -->
+<section class="divider" data-mark="01">
+  <p class="kicker">Bloc 1</p>
+  <h2>Com treballar amb un agent?</h2>
+  <p>La qualitat del resultat depén del que l'agent sap i del que li demanes.</p>
+</section>
+
+<section>
+  <p class="kicker">Treballar bé</p>
+  <h2>Especificar abans de programar</h2>
+  <div class="body">
+  <p class="muted">No demanes el codi directament: primer acordeu què es farà.</p>
+  <div class="flow four">
+    <div class="card"><h3>Especificació</h3><p>Què ha de fer</p><p class="muted">Criteris d'acceptació<br>Casos de prova<br>Casos límit</p></div>
+    <div class="card"><h3>Pla</h3><p>Com ho farà</p><p class="muted">Arquitectura<br>Dades i rutes<br>Llibreries</p></div>
+    <div class="card"><h3>Tasques</h3><p>En quin orde</p><p class="muted">Passos menuts<br>Dependències<br>Prioritats</p></div>
+    <div class="card"><h3>Codi</h3><p>La implementació</p><p class="muted">Tests<br>Commits<br>Documentació</p></div>
+  </div>
+  <p style="text-align:center"><strong>Tu aproves cada pas abans de passar al següent.</strong></p>
+</div>
+</section>
+
+<section>
+  <p class="kicker">Treballar bé</p>
+  <h2>Cuida el context</h2>
+  <div class="body">
+  <div class="cols" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card"><h3>Una sessió per tasca</h3><p>El que has parlat abans ocupa lloc i pot confondre.</p><p class="muted"><code>/clear</code> o <code>/new</code></p></div>
+    <div class="card"><h3>Vigila quant n'ocupes</h3><p>Si la conversa és llarga, resumix-la abans de continuar.</p><p class="muted"><code>/context</code> i <code>/compact</code></p></div>
+    <div class="card"><h3>Dona només el que cal</h3><p>Indica els fitxers i l'error concret, no tot «per si de cas».</p><p class="muted"><code>@fitxer</code></p></div>
+  </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">Treballar bé</p>
+  <h2>Gestió del context</h2>
+  <div class="body">
+  <div class="cols" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card"><h3><code>AGENTS.md</code></h3><p>Les normes del projecte o les teues. L'agent les llig en començar cada sessió.</p></div>
+    <div class="card"><h3><em>Skill</em></h3><p>Un procediment guardat en un fitxer. Es carrega només quan cal.</p></div>
+    <div class="card"><h3>MCP</h3><p>Un protocol per a connectar ferramentes noves: navegador, base de dades, documentació.</p></div>
+  </div>
+  </div>
+</section>
+
+<section class="compact">
+  <p class="kicker">Treballar bé</p>
+  <h2><code>AGENTS.md</code>: les normes de la casa</h2>
+  <div class="body">
+  <div class="term"><pre># Projecte
+- API en Node.js (`api/`) i web en Angular (`web/`).
+
+# Ordres
+- Tests: `npm test` en `api/` i en `web/`. Passa'ls abans de donar la faena per acabada.
+
+# Normes
+- Text de la interfície i noms del domini en valencià.
+- No afegisques dependències sense preguntar.
+- No faces commit si no t'ho demane.</pre></div>
+  <p class="muted">L'agent ho llig en començar cada sessió. Escriu el que no pot endevinar.</p>
+</div>
+</section>
+
+<section class="compact">
+  <p class="kicker">Treballar bé</p>
+  <h2>On llig les normes?</h2>
+  <div class="body">
+  <div class="cols">
+    <div class="term"><pre><b>OpenCode</b>
+
+~/.config/opencode/
+├── AGENTS.md       <s># teues</s>
+└── skills/
+
+projecte/
+├── AGENTS.md       <s># projecte</s>
+└── .opencode/
+    └── skills/</pre></div>
+    <div class="term"><pre><b>Claude Code</b>
+
+~/.claude/
+├── CLAUDE.md       <s># teues</s>
+└── skills/
+
+projecte/
+├── CLAUDE.md       <s># projecte</s>
+└── .claude/
+    └── skills/</pre></div>
+  </div>
+  <p class="muted" style="text-align:center"><strong>Usuari</strong> (<code>~/</code>): les teues normes, per a tots els projectes.<br><strong>Projecte</strong>: les normes de l'equip, poden ser versionades amb Git.</p>
+  </div>
+</section>
+
+<!-- Skills -->
+<section class="compact">
+  <p class="kicker"><em>Skills</em></p>
+  <h2>Què hi ha dins d'una <em>skill</em></h2>
+  <div class="body">
+  <div class="term"><pre>.agents/skills/especifica/
+  <b>SKILL.md</b>      <s>→ nom, descripció i instruccions</s>
+  referencia.md  <s>→ opcional: documentació</s>
+  scripts/       <s>→ opcional: programes que pot executar</s></pre></div>
+  <div class="flow">
+    <div class="card"><h3>Sempre</h3><p>El nom i la descripció.</p><p class="muted">Per a saber quan cal usar-la</p></div>
+    <div class="card"><h3>En usar-la</h3><p>Les instruccions de <code>SKILL.md</code>.</p><p class="muted">Per a saber com fer-ho</p></div>
+    <div class="card"><h3>Si cal</h3><p>Els altres fitxers.</p><p class="muted">Fins llavors no ocupen context</p></div>
+  </div>
+  </div>
+</section>
+
+<section class="compact">
+  <p class="kicker"><em>Skills</em></p>
+  <h2>D'on ixen les <em>skills</em></h2>
+  <div class="body">
+  <div class="cols">
+    <div class="card"><h3>Incloses</h3><p>Venen amb l'agent.</p><p>Per exemple, per a revisar codi.</p></div>
+    <div class="card"><h3>Oficials</h3><p>Les publica qui fa la ferramenta.</p><p><a href="https://github.com/anthropics/skills" target="_blank" rel="noopener"><code>anthropics/skills</code></a><br><a href="https://github.com/angular/skills" target="_blank" rel="noopener"><code>angular/skills</code></a></p></div>
+    <div class="card"><h3>Comunitat</h3><p>De persones i equips.</p><p><a href="https://github.com/mcollina/skills" target="_blank" rel="noopener"><code>mcollina/skills</code></a><br><a href="https://github.com/wshobson/agents" target="_blank" rel="noopener"><code>wshobson/agents</code></a><br><a href="https://github.com/terminalskills/skills" target="_blank" rel="noopener"><code>terminalskills/skills</code></a></p></div>
+    <div class="card"><h3>Pròpies</h3><p>Les normes i els procediments del teu equip.</p><p><code>/especifica</code></p></div>
+  </div>
+  <div class="term"><pre><s># Anthropic</s>
+npx skills add anthropics/skills
+<s># Angular, des del terminal</s>
+npx skills add https://github.com/angular/skills
+<s># Node.js, de Matteo Collina (mantenidor de Node i Fastify)</s>
+npx skills add mcollina/skills --skill node
+<s># Disseny d'API, de la comunitat</s>
+npx skills add wshobson/agents --skill api-design-principles
+npx skills add terminalskills/skills --skill rest-api</pre></div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker"><em>Skills</em></p>
+  <h2>Abans d'instal·lar-ne una</h2>
+  <div class="body">
+  <ul>
+    <li>Una <em>skill</em> conté instruccions que l'agent obeirà, i també pot portar programes.</li>
+    <li>Llig-la sencera i mira qui la publica.</li>
+    <li>Instal·la només les que uses.</li>
+    <li>Prova-la: fa el que diu? Millora el resultat?</li>
+  </ul>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">MCP</p>
+  <h2>Com funciona MCP</h2>
+  <div class="body">
+  <svg class="mcp" viewBox="0 0 1100 430" role="img" aria-label="El model parla amb l'agent, que és el client MCP. L'agent parla amb els servidors MCP, i cada servidor actua sobre un sistema.">
+    <defs>
+      <marker id="mcp-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" fill="#e4572e"/>
+      </marker>
+    </defs>
+
+    <rect class="box" x="10" y="160" width="190" height="110" rx="14"/>
+    <text class="title" x="105" y="207">Model</text>
+    <text class="sub" x="105" y="237">Decidix què fer</text>
+
+    <rect class="box agent" x="330" y="160" width="220" height="110" rx="14"/>
+    <text class="title" x="440" y="207">Agent</text>
+    <text class="sub" x="440" y="237">Client MCP</text>
+
+    <rect class="box" x="680" y="20" width="190" height="90" rx="14"/>
+    <text class="title" x="775" y="60">Playwright</text>
+    <text class="sub" x="775" y="88">Servidor MCP</text>
+    <rect class="box" x="680" y="170" width="190" height="90" rx="14"/>
+    <text class="title" x="775" y="210">Base de dades</text>
+    <text class="sub" x="775" y="238">Servidor MCP</text>
+    <rect class="box" x="680" y="320" width="190" height="90" rx="14"/>
+    <text class="title" x="775" y="360">Documentació</text>
+    <text class="sub" x="775" y="388">Servidor MCP</text>
+
+    <rect class="box" x="950" y="35" width="140" height="60" rx="30"/>
+    <text class="sub" x="1020" y="71">Navegador</text>
+    <rect class="box" x="950" y="185" width="140" height="60" rx="30"/>
+    <text class="sub" x="1020" y="221">MySQL</text>
+    <rect class="box" x="950" y="335" width="140" height="60" rx="30"/>
+    <text class="sub" x="1020" y="371">Web</text>
+
+    <path class="link" d="M204 215H326" marker-start="url(#mcp-b)" marker-end="url(#mcp-b)"/>
+    <text class="label" x="265" y="202">API del model</text>
+
+    <path class="link" d="M554 190L676 70" marker-start="url(#mcp-b)" marker-end="url(#mcp-b)"/>
+    <path class="link" d="M554 215H676" marker-start="url(#mcp-b)" marker-end="url(#mcp-b)"/>
+    <path class="link" d="M554 240L676 360" marker-start="url(#mcp-b)" marker-end="url(#mcp-b)"/>
+    <text class="label" x="615" y="205">MCP</text>
+
+    <path class="link" d="M874 65H946" marker-start="url(#mcp-b)" marker-end="url(#mcp-b)"/>
+    <path class="link" d="M874 215H946" marker-start="url(#mcp-b)" marker-end="url(#mcp-b)"/>
+    <path class="link" d="M874 365H946" marker-start="url(#mcp-b)" marker-end="url(#mcp-b)"/>
+  </svg>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">MCP</p>
+  <h2>API directa o MCP?</h2>
+  <div class="body">
+  <svg class="mcp" viewBox="0 0 1100 440" role="img" aria-label="Sense MCP, l'agent busca la documentació, escriu la petició i maneja el token abans d'arribar a l'API. Amb MCP, l'agent crida una eina descrita i el servidor MCP guarda el token i crida l'API.">
+    <defs>
+      <marker id="mcp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" fill="#e4572e"/>
+      </marker>
+    </defs>
+    <text class="title" x="10" y="30" style="text-anchor:start">Directament</text>
+    <rect class="box agent" x="10" y="55" width="150" height="90" rx="14"/>
+    <text class="title" x="85" y="107">Agent</text>
+    <rect class="box" x="230" y="55" width="220" height="90" rx="14"/>
+    <text class="title" x="340" y="95">Documentació</text>
+    <text class="sub" x="340" y="123">La busca i la llig</text>
+    <rect class="box" x="520" y="55" width="300" height="90" rx="14"/>
+    <text class="title" x="670" y="95">curl o script</text>
+    <text class="sub" x="670" y="123">L'escriu i maneja el token</text>
+    <rect class="box" x="940" y="55" width="150" height="90" rx="14"/>
+    <text class="title" x="1015" y="107">API</text>
+    <path class="link" d="M164 100H226" marker-end="url(#mcp-a)"/>
+    <path class="link" d="M454 100H516" marker-end="url(#mcp-a)"/>
+    <path class="link" d="M824 100H936" marker-end="url(#mcp-a)"/>
+    <text class="sub" x="550" y="180">Pot equivocar-se de ruta o de paràmetre, i el token pot acabar en el context.</text>
+
+    <text class="title" x="10" y="250" style="text-anchor:start">Amb MCP</text>
+    <rect class="box agent" x="10" y="275" width="150" height="90" rx="14"/>
+    <text class="title" x="85" y="327">Agent</text>
+    <rect class="box" x="520" y="275" width="300" height="90" rx="14"/>
+    <text class="title" x="670" y="315">Servidor MCP</text>
+    <text class="sub" x="670" y="343">Guarda el token</text>
+    <rect class="box" x="940" y="275" width="150" height="90" rx="14"/>
+    <text class="title" x="1015" y="327">API</text>
+    <path class="link" d="M164 320H516" marker-end="url(#mcp-a)"/>
+    <text class="label" x="340" y="305">Crida una eina ja descrita</text>
+    <path class="link" d="M824 320H936" marker-end="url(#mcp-a)"/>
+    <text class="sub" x="550" y="400">Menys passos, permisos per eina i el model no veu el token.</text>
+  </svg>
+  </div>
+</section>
+
+<section class="compact">
+  <p class="kicker">MCP</p>
+  <h2>Un exemple: Chrome DevTools MCP</h2>
+  <div class="body">
+  <div class="term"><pre><s># Instal·lació en Claude Code</s>
+claude mcp add chrome-devtools -- npx chrome-devtools-mcp@latest --isolated
+
+<b>Tu</b>  La llista de pel·lícules ix buida. Per què?
+<b>Tu</b>  Analitza el rendiment de http://localhost:4200</pre></div>
+  <ul>
+    <li>L'agent obri Chrome i mira la consola, les peticions de xarxa i el rendiment.</li>
+    <li><code>--isolated</code>: usa un perfil temporal, sense les teues sessions ni contrasenyes.</li>
+  </ul>
+  <p class="muted">Oficial de l'equip de Chrome: <a href="https://github.com/ChromeDevTools/chrome-devtools-mcp" target="_blank" rel="noopener"><code>ChromeDevTools/chrome-devtools-mcp</code></a></p>
+  </div>
+</section>
+
+<!-- Demo -->
+<section class="divider" data-mark="&gt;_">
+  <p class="kicker">Demo</p>
+  <h2>Ara, ben fet</h2>
+  <p>Puntuarem una pel·lícula de FilmAfinitat i veurem la mitjana.</p>
+  <ol>
+    <li>L'aplicació i les seues normes</li>
+    <li>Creem una <em>skill</em>: <code>/especifica</code></li>
+    <li>Implementació amb tests</li>
+    <li>Comprovació en el navegador amb MCP</li>
+    <li>Revisió i comparació amb el primer intent</li>
+  </ol>
+</section>
+
+<section>
+  <p class="kicker">Demo</p>
+  <h2>La <em>skill</em> que crearem</h2>
+  <div class="body">
+  <div class="term"><pre>---
+name: especifica
+description: Escriu una especificació breu abans de programar.
+---
+Especifica la funcionalitat: $ARGUMENTS
+
+1. Llig el codi relacionat.
+2. Fes-me com a màxim 3 preguntes i espera la resposta.
+3. Escriu en menys d'una pàgina: objectiu, casos límit
+   i criteris d'acceptació comprovables.
+4. No programes res fins que jo ho aprove.</pre></div>
+</div>
+</section>
+
+<!-- Orquestració -->
+<section class="divider" data-mark="02">
+  <p class="kicker">Bloc 2</p>
+  <h2>Orquestrar agents</h2>
+  <p>No cal limitar-se a un sol agent.</p>
+</section>
+
+<section>
+  <p class="kicker">Orquestració</p>
+  <h2>Subagents: context net</h2>
+  <div class="body">
+  <ul>
+    <li>Cada subagent comença amb el seu propi context i un encàrrec concret.</li>
+    <li>No omple el context principal amb tot el que ha llegit.</li>
+    <li>No arrossega les suposicions de qui ha escrit el codi.</li>
+  </ul>
+</div>
+</section>
+
+<section>
+  <p class="kicker">Orquestració</p>
+  <h2>Dos patrons per a començar</h2>
+  <div class="body">
+  <div class="cols">
+    <div class="card"><h3>Planificador i executor</h3><p>Un agent només pensa com fer-ho. Un altre, en una sessió nova, escriu el codi.</p><p class="muted"><strong>Exemple:</strong> l'agent A escriu <code>pla.md</code> per a puntuar pel·lícules. Tu el corregixes. L'agent B llig <code>pla.md</code> i programa.</p></div>
+    <div class="card"><h3>Executor i revisor</h3><p>Un agent fa la faena i un altre la revisa amb criteris clars.</p><p class="muted"><strong>Exemple:</strong> el primer afig les puntuacions. El segon prova una nota de 999 i avisa que s'accepta. El primer ho arregla.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="compact">
+  <p class="kicker">Orquestració</p>
+  <h2>En paral·lel</h2>
+  <div class="body">
+  <div class="cols">
+    <div class="card"><h3>Paral·lelització <em>(parallelization)</em></h3><p>Dividix la faena, o la repetix i compara.</p><p class="muted">Puntuacions, cercador i un error, cada un amb un agent.<br>Tres dissenys del formulari, i tu en tries un.<br>Revisió d'errors, seguretat i tests alhora.</p></div>
+    <div class="card"><h3>Orquestrador i treballadors <em>(orchestrator-workers)</em></h3><p>Un agent central repartix subtasques i ajunta els resultats.</p><p class="muted">Demanes les puntuacions. L'orquestrador encarrega l'API a un subagent i la web a un altre, i després comprova que encaixen.</p></div>
+  </div>
+  <p>Cada agent treballa en el seu <code>git worktree</code>, una còpia separada. Ferramentes com Orca mostren quin t'espera.</p>
+  <p><strong>El coll de botella passes a ser tu: tot això s'ha de revisar.</strong></p>
+</div>
+</section>
+
+<section class="compact">
+  <p class="kicker">Orquestració</p>
+  <h2>I si l'agent no s'apaga mai?</h2>
+  <div class="body">
+  <p class="big" style="font-size:34px"><a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener">Hermes Agent</a>, de Nous Research. Codi obert.</p>
+  <ul style="gap:10px">
+    <li style="padding-top:9px;padding-bottom:9px;font-size:26px"><strong>Memòria:</strong> recorda entre sessions.</li>
+    <li style="padding-top:9px;padding-bottom:9px;font-size:26px"><strong>Skills:</strong> en crea a partir del que ha fet, i les va polint.</li>
+    <li style="padding-top:9px;padding-bottom:9px;font-size:26px"><strong>Missatgeria:</strong> li parles per Telegram, Discord, Slack o WhatsApp.</li>
+    <li style="padding-top:9px;padding-bottom:9px;font-size:26px"><strong>Tasques programades:</strong> treballa sense que estigues davant.</li>
+  </ul>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">Orquestració</p>
+  <h2>Cap on anem?</h2>
+  <div class="body">
+  <ul>
+    <li><strong>Més autonomia:</strong> agafa incidències, les resol i t'avisa quan cal revisar.</li>
+    <li><strong>Més agents</strong> treballant coordinats.</li>
+    <li><strong>Factories de programari:</strong> de l'especificació al codi provat, amb poca intervenció.</li>
+    <li><strong>La nostra faena:</strong> decidir què es fa i comprovar el resultat.</li>
+  </ul>
+  </div>
+</section>
+
+<!-- No te'n fies -->
+<section class="divider" data-mark="03">
+  <p class="kicker">Bloc 3</p>
+  <h2>No te'n fies</h2>
+  <p>La IA també comet errors.</p>
+</section>
+
+<section>
+  <p class="kicker">No te'n fies</p>
+  <h2>La IA no és determinista</h2>
+  <div class="body">
+  <p>Amb la mateixa petició pot donar resultats diferents, i no sempre ho fa bé. Calen <strong><em>guardrails</em></strong> (baranes): ferramentes <strong>deterministes</strong> que la guien i la fiscalitzen.</p>
+  <div class="cols">
+    <div class="card"><h3>La guien</h3><p>Abans i mentre treballa.</p><p class="muted">Permisos: no pot esborrar ni publicar sense preguntar<br><em>Hooks</em>: formata el codi després d'editar<br>Plantilles i generadors</p></div>
+    <div class="card"><h3>La fiscalitzen</h3><p>Comproven el resultat.</p><p class="muted">Compilador i <em>linter</em>: codi mal format<br>Tests: comportament incorrecte<br>Integració contínua (CI): no deixa integrar si falla</p></div>
+  </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">No te'n fies</p>
+  <h2>Que l'error no torne</h2>
+  <div class="body">
+  <div class="cols">
+    <div class="card"><h3>«Arregla-ho»</h3><p>L'error desapareix hui.</p><p class="muted">Res comprova que demà no torne a trencar-se.</p></div>
+    <div class="card"><h3>Crea un mecanisme que el detecte</h3><p>Un test, una regla del <em>linter</em> o una comprovació en CI.</p><p class="muted">Si torna a passar, t'avisa.</p></div>
+  </div>
+  <p style="text-align:center"><strong>Primer el test que falla, després l'arreglament.</strong></p>
+  </div>
+</section>
+
+<section class="compact">
+  <p class="kicker">No te'n fies</p>
+  <h2>Ara podem fer més tests</h2>
+  <div class="body">
+  <p>Abans s'escrivien pocs tests: costava temps i era repetitiu. Amb la IA en podem crear de molts tipus.</p>
+  <table class="annex tests">
+    <tr><th>Tipus</th><th>Què comprova</th></tr>
+    <tr><th>Unitaris</th><td>Una funció o classe aïllada</td></tr>
+    <tr><th>Arquitectura (ArchUnit)</th><td>Que el codi respecta les capes i dependències</td></tr>
+    <tr><th>Integració</th><td>Que les peces encaixen: codi i dades</td></tr>
+    <tr><th>API</th><td>Les respostes a les peticions HTTP</td></tr>
+    <tr><th>E2E (<em>end to end</em>)</th><td>Un recorregut complet en el navegador</td></tr>
+    <tr><th>Regressió</th><td>Que un error arreglat no torne</td></tr>
+    <tr><th>Mutació</th><td>Que els tests detecten errors posats a propòsit</td></tr>
+    <tr><th>Rendiment</th><td>Temps de resposta amb càrrega</td></tr>
+    <tr><th>Seguretat</th><td>Permisos i entrades malicioses</td></tr>
+    <tr><th>Mètriques</th><td>Cobertura i complexitat (CRAP)</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- Aula -->
+<section class="divider" data-mark="FP">
+  <p class="kicker">I a l'aula?</p>
+  <h2>Què heu d'aprendre, si la IA escriu el codi?</h2>
+</section>
+
+<section>
+  <p class="kicker">I a l'aula?</p>
+  <h2>No es pot revisar el que no s'entén</h2>
+  <div class="body">
+  <ul>
+    <li>Llegir codi i detectar errors</li>
+    <li>Fonaments: programació, bases de dades, seguretat</li>
+    <li>Explicar què vols amb precisió</li>
+    <li>Provar i depurar</li>
+    <li>Decidir l'arquitectura</li>
+  </ul>
+</div>
+</section>
+
+<!-- Annex -->
+<section>
+  <p class="kicker">Annex</p>
+  <h2>IA en l'administració de sistemes</h2>
+  <div class="body">
+  <table class="annex">
+    <tr><th>Tasca</th><th>Ús de la IA</th></tr>
+    <tr><th>Diagnòstic</th><td>Analitzar <code>journalctl</code>, <em>logs</em> i errors de xarxa. Proposar causa i comprovacions.</td></tr>
+    <tr><th><em>Scripting</em></th><td>Bash i PowerShell: altes d'usuaris, còpies de seguretat, rotació de <em>logs</em>.</td></tr>
+    <tr><th>Infraestructura com a codi</th><td>Generar i revisar Ansible, Terraform, Docker Compose, manifests de Kubernetes.</td></tr>
+    <tr><th>Configuració</th><td>Nginx, Apache, DNS, DHCP, regles de <a href="https://terminalskills.io/skills/iptables" target="_blank" rel="noopener"><code>nftables</code></a>.</td></tr>
+    <tr><th>Bases de dades</th><td>Optimitzar consultes, proposar índexs, revisar permisos.</td></tr>
+    <tr><th>Monitoratge</th><td>Resumir alertes, correlacionar incidències, redactar l'informe posterior.</td></tr>
+    <tr><th>Documentació</th><td>Inventari, procediments i diagrames de xarxa a partir de la configuració real.</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">Per a acabar</p>
+  <h2>La IA amplifica el que ja hi ha</h2>
+  <div class="body">
+  <p class="big">Amplifica les fortaleses i les febleses de l'equip.</p>
+  <p class="muted">Conclusió de l'informe DORA 2025.</p>
+  <ul>
+    <li><strong>Especifica</strong> abans de programar.</li>
+    <li><strong>Cuida el context:</strong> l'agent només sap el que veu.</li>
+    <li><strong>Comprova:</strong> tests i revisió. El responsable continues sent tu.</li>
+    <li><strong>Aprén els fonaments:</strong> no es pot revisar el que no s'entén.</li>
+  </ul>
+  </div>
+</section>
+
+<section class="divider" data-mark="?">
+  <h1>Preguntes?</h1>
+  <p>Joan Puigcerver Ibáñez<br>CIPFP Mislata · @joapuiib</p>
+</section>
+
+<section class="compact">
+  <p class="kicker">Per a saber-ne més</p>
+  <h2>Bibliografia</h2>
+  <div class="body">
+  <table class="annex">
+    <tr><th>Tema</th><th>Font</th></tr>
+    <tr><th>Agents</th><td>Anthropic, <a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener"><em>Building effective agents</em></a><br>Anthropic, <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener"><em>Effective context engineering for AI agents</em></a><br>Claude Code, <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener"><em>Best practices</em></a></td></tr>
+    <tr><th>Estàndards</th><td><a href="https://agents.md" target="_blank" rel="noopener">agents.md</a> · <a href="https://agentskills.io" target="_blank" rel="noopener">agentskills.io</a> · <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">modelcontextprotocol.io</a></td></tr>
+    <tr><th>Seguretat</th><td>OWASP, <a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener"><em>Top 10 for LLM Applications</em></a></td></tr>
+    <tr><th>Equips</th><td>DORA, <a href="https://dora.dev/dora-report-2025/" target="_blank" rel="noopener"><em>State of AI-assisted Software Development</em></a> (2025)</td></tr>
+    <tr><th>Aprenentatge</th><td>Shen i Tamkin, <a href="https://arxiv.org/abs/2601.20245" target="_blank" rel="noopener"><em>How AI Impacts Skill Formation</em></a> (2026)</td></tr>
+    <tr><th>Productivitat</th><td>METR, <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener">estudi de 2025</a> i <a href="https://metr.org/blog/2026-02-24-uplift-update/" target="_blank" rel="noopener">actualització de 2026</a></td></tr>
+  </table>
+  </div>
+</section>
+
+</main>
+<script>
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('section')];
+  let i = 0;
+  slides.forEach((s, k) => {
+    if (!s.classList.contains('divider')) s.insertAdjacentHTML('beforeend',
+      '<footer><span>Joan Puigcerver Ibáñez · CIPFP Mislata</span><span>' + (k + 1) + ' / ' + slides.length + '</span></footer>');
+    s.insertAdjacentHTML('beforeend', '<div class="bar" style="width:' + 100 * (k + 1) / slides.length + '%"></div>');
+  });
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  function fit() {
+    const scale = Math.min(innerWidth / 1280, innerHeight / 720);
+    deck.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+  }
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  addEventListener('hashchange', () => show((parseInt(location.hash.slice(1), 10) || 1) - 1));
+  addEventListener('resize', fit);
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

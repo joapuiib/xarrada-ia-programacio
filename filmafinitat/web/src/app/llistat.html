@@ -1,0 +1,28 @@
+<h1>Totes les pel·lícules</h1>
+
+@if (pelis.error()) {
+  <p>No s'han pogut carregar les pel·lícules.</p>
+} @else if (pelis.isLoading()) {
+  <p>Carregant…</p>
+} @else {
+  <ul>
+    @for (peli of pelis.value(); track peli.id) {
+      <li>
+        <a [routerLink]="['/pelis', peli.id]" tabindex="-1"><app-cartell [peli]="peli" /></a>
+        <div>
+          <h2>
+            <a [routerLink]="['/pelis', peli.id]">{{ peli.titol }}</a>&ngsp;<small>({{ peli.any }})</small>
+          </h2>
+          <dl>
+            <dt>Direcció</dt>
+            <dd>{{ peli.director }}</dd>
+          </dl>
+        </div>
+        <div class="nota">
+          <strong>–</strong>
+          <span>sense nota</span>
+        </div>
+      </li>
+    }
+  </ul>
+}

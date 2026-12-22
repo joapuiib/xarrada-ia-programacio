@@ -1,0 +1,27 @@
+@if (peli.error()) {
+  <p>No s'ha trobat la pel·lícula.</p>
+} @else if (peli.hasValue()) {
+  @let p = peli.value();
+  <h1>{{ p.titol }}</h1>
+  <article class="detall">
+    <app-cartell [peli]="p" />
+    <dl>
+      <dt>Any</dt>
+      <dd>{{ p.any }}</dd>
+      <dt>Direcció</dt>
+      <dd>{{ p.director }}</dd>
+      <dt>Repartiment</dt>
+      <dd>{{ p.repartiment }}</dd>
+      <dt>Sinopsi</dt>
+      <dd>{{ p.sinopsi }}</dd>
+    </dl>
+    <div class="nota">
+      <strong>–</strong>
+      <span>sense nota</span>
+    </div>
+  </article>
+} @else {
+  <p>Carregant…</p>
+}
+
+<p><a routerLink="/">← Totes les pel·lícules</a></p>

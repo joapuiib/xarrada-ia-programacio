@@ -1,0 +1,24 @@
+<header>
+  <div class="ample">
+    <a class="logo" routerLink="/">film<b>afinitat</b></a>
+    <input type="search" placeholder="Busca una pel·lícula…" aria-label="Cercador (decoratiu)" disabled />
+    <span class="sessio">Registra't · Entra</span>
+  </div>
+</header>
+
+<div class="ample cos">
+  <nav aria-label="Menú (decoratiu)">
+    <a class="actiu" routerLink="/">Inici</a>
+    <span>Les meues notes</span>
+    <span>Millors pel·lícules</span>
+    <span>Estrenes</span>
+    <span>En cartellera</span>
+    <span>Llistes</span>
+  </nav>
+
+  <main>
+    <router-outlet />
+  </main>
+</div>
+
+<footer>FilmAfinitat és una paròdia educativa, sense relació amb FilmAffinity.<br />Cartells: © les seues productores i distribuïdores, via Wikipedia.</footer>
